@@ -1,58 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <archetype-descriptor
-        xmlns="http://maven.apache.org/plugins/maven-archetype-plugin/archetype-descriptor/1.1.0"
+        xmlns="http://maven.apache.org/plugins/maven-archetype-plugin/archetype-descriptor/1.2.0"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://maven.apache.org/plugins/maven-archetype-plugin/archetype-descriptor/1.1.0 https://maven.apache.org/xsd/archetype-descriptor-1.1.0.xsd"
+        xsi:schemaLocation="http://maven.apache.org/plugins/maven-archetype-plugin/archetype-descriptor/1.2.0 https://maven.apache.org/xsd/archetype-descriptor-1.2.0.xsd"
         name="modulythe-archetype">
 
     <requiredProperties>
         <requiredProperty key="groupId"/>
-        <requiredProperty key="rootArtifactId"/>
+        <requiredProperty key="artifactId"/>
         <requiredProperty key="version">
             <defaultValue>1.0.0-SNAPSHOT</defaultValue>
         </requiredProperty>
         <requiredProperty key="package">
-            <defaultValue>${groupId}.${rootArtifactId.replaceAll("-", "")}</defaultValue>
+            <defaultValue>${groupId}.${artifactId.replace("-", "")}</defaultValue>
+        </requiredProperty>
+        <!-- true: Kotlin project (sources in src/main/kotlin) with a kotlinx.html sample page -->
+        <requiredProperty key="kotlin">
+            <defaultValue>false</defaultValue>
+            <validationRegex>^(true|false)$</validationRegex>
         </requiredProperty>
     </requiredProperties>
 
     <fileSets>
         <fileSet filtered="true" encoding="UTF-8">
-            <directory></directory>
+            <directory/>
             <includes>
-                <include>pom.xml</include>
+                <include>README.md</include>
+                <include>compose.yaml</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="false" encoding="UTF-8">
+            <directory/>
+            <includes>
+                <!-- Renamed to .gitignore by archetype-post-generate.groovy (dotfile dropped by archetype:jar) -->
+                <include>gitignore</include>
+                <include>mvnw</include>
+                <include>mvnw.cmd</include>
+            </includes>
+        </fileSet>
+        <fileSet filtered="false" encoding="UTF-8">
+            <directory>.mvn</directory>
+            <includes>
+                <include>**/*</include>
             </includes>
         </fileSet>
     </fileSets>
 
+    <!--
+        Every module ships its sources in Java (src/*/java) and in Kotlin (src/*/kotlin):
+        archetype-post-generate.groovy keeps only the language selected with the "kotlin" property.
+    -->
     <modules>
-        <module id="${rootArtifactId}-domain" dir="__rootArtifactId__-domain">
+        <module id="${rootArtifactId}-domain" dir="__rootArtifactId__-domain" name="${rootArtifactId}-domain">
             <fileSets>
-                <fileSet filtered="true" encoding="UTF-8">
-                    <directory></directory>
-                    <includes>
-                        <include>pom.xml</include>
-                    </includes>
-                </fileSet>
                 <fileSet filtered="true" packaged="true" encoding="UTF-8">
                     <directory>src/main/java</directory>
                     <includes>
                         <include>**/*.java</include>
+                    </includes>
+                </fileSet>
+                <fileSet filtered="true" packaged="true" encoding="UTF-8">
+                    <directory>src/main/kotlin</directory>
+                    <includes>
+                        <include>**/*.kt</include>
                     </includes>
                 </fileSet>
                 <fileSet filtered="true" packaged="true" encoding="UTF-8">
                     <directory>src/test/java</directory>
+                    <includes>
+                        <include>**/*.java</include>
+                    </includes>
+                </fileSet>
+                <fileSet filtered="true" packaged="true" encoding="UTF-8">
+                    <directory>src/test/kotlin</directory>
+                    <includes>
+                        <include>**/*.kt</include>
+                    </includes>
                 </fileSet>
             </fileSets>
         </module>
-        <module id="${rootArtifactId}-application" dir="__rootArtifactId__-application">
+
+        <module id="${rootArtifactId}-application" dir="__rootArtifactId__-application"
+                name="${rootArtifactId}-application">
             <fileSets>
-                <fileSet filtered="true" encoding="UTF-8">
-                    <directory></directory>
-                    <includes>
-                        <include>pom.xml</include>
-                    </includes>
-                </fileSet>
                 <fileSet filtered="true" packaged="true" encoding="UTF-8">
                     <directory>src/main/java</directory>
                     <includes>
@@ -60,60 +90,72 @@
                     </includes>
                 </fileSet>
                 <fileSet filtered="true" packaged="true" encoding="UTF-8">
-                    <directory>src/test/java</directory>
+                    <directory>src/main/kotlin</directory>
+                    <includes>
+                        <include>**/*.kt</include>
+                    </includes>
                 </fileSet>
             </fileSets>
         </module>
-        <module id="${rootArtifactId}-infrastructure" dir="__rootArtifactId__-infrastructure">
+
+        <module id="${rootArtifactId}-infrastructure" dir="__rootArtifactId__-infrastructure"
+                name="${rootArtifactId}-infrastructure">
             <fileSets>
-                <fileSet filtered="true" encoding="UTF-8">
-                    <directory></directory>
-                    <includes>
-                        <include>pom.xml</include>
-                    </includes>
-                </fileSet>
                 <fileSet filtered="true" packaged="true" encoding="UTF-8">
                     <directory>src/main/java</directory>
                     <includes>
                         <include>**/*.java</include>
                     </includes>
                 </fileSet>
-                <fileSet filtered="true" encoding="UTF-8">
+                <fileSet filtered="true" packaged="true" encoding="UTF-8">
+                    <directory>src/main/kotlin</directory>
+                    <includes>
+                        <include>**/*.kt</include>
+                    </includes>
+                </fileSet>
+                <fileSet filtered="false" encoding="UTF-8">
                     <directory>src/main/resources</directory>
                     <includes>
                         <include>**/*.sql</include>
                     </includes>
                 </fileSet>
-                <fileSet filtered="true" packaged="true" encoding="UTF-8">
-                    <directory>src/test/java</directory>
-                </fileSet>
             </fileSets>
         </module>
-        <module id="${rootArtifactId}-presentation" dir="__rootArtifactId__-presentation">
+
+        <module id="${rootArtifactId}-presentation" dir="__rootArtifactId__-presentation"
+                name="${rootArtifactId}-presentation">
             <fileSets>
-                <fileSet filtered="true" encoding="UTF-8">
-                    <directory></directory>
-                    <includes>
-                        <include>pom.xml</include>
-                    </includes>
-                </fileSet>
                 <fileSet filtered="true" packaged="true" encoding="UTF-8">
                     <directory>src/main/java</directory>
                     <includes>
                         <include>**/*.java</include>
                     </includes>
                 </fileSet>
+                <fileSet filtered="true" packaged="true" encoding="UTF-8">
+                    <directory>src/main/kotlin</directory>
+                    <includes>
+                        <include>**/*.kt</include>
+                    </includes>
+                </fileSet>
                 <fileSet filtered="true" encoding="UTF-8">
                     <directory>src/main/resources</directory>
                     <includes>
-                        <include>application.yml</include>
+                        <include>**/*.yml</include>
                     </includes>
                 </fileSet>
                 <fileSet filtered="true" packaged="true" encoding="UTF-8">
                     <directory>src/test/java</directory>
+                    <includes>
+                        <include>**/*.java</include>
+                    </includes>
+                </fileSet>
+                <fileSet filtered="true" packaged="true" encoding="UTF-8">
+                    <directory>src/test/kotlin</directory>
+                    <includes>
+                        <include>**/*.kt</include>
+                    </includes>
                 </fileSet>
             </fileSets>
         </module>
     </modules>
-
 </archetype-descriptor>

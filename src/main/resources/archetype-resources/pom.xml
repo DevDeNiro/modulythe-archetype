@@ -1,14 +1,14 @@
-#set( $symbol_pound = '#' )
 #set( $symbol_dollar = '$' )
-#set( $symbol_escape = '\' )
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.4.1</version>
+        <version>4.1.2</version>
         <relativePath/>
     </parent>
 
@@ -16,91 +16,126 @@
     <artifactId>${rootArtifactId}</artifactId>
     <version>${version}</version>
     <packaging>pom</packaging>
+
     <name>${rootArtifactId}</name>
+    <description>Hexagonal Spring Boot application built on modulythe-core</description>
+
+    <modules>
+        <module>${rootArtifactId}-domain</module>
+        <module>${rootArtifactId}-application</module>
+        <module>${rootArtifactId}-infrastructure</module>
+        <module>${rootArtifactId}-presentation</module>
+    </modules>
 
     <properties>
-        <java.version>21</java.version>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
-        <spring-cloud.version>2024.0.0</spring-cloud.version>
-        <project.version>${version}</project.version>
-        <!--  Domain Module -->
-        <hybernate.version>8.0.2.Final</hybernate.version>
-        <jarkarta-el.version>4.0.2</jarkarta-el.version>
-        <jarkarta-el-api.version>6.0.1</jarkarta-el-api.version>
-        <!--  Application Module -->
-        <cucumber-io.version>7.22.1</cucumber-io.version>
-        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
-        <!--  Presentation Module -->
-        <mapstruct-processor.version>1.6.3</mapstruct-processor.version>
-        <spring-boot-starter-actuator.version>3.4.5</spring-boot-starter-actuator.version>
-        <!--  Infrastructure Module -->
-        <data-jpa.version>3.4.2</data-jpa.version>
-        <mapstruct.version>1.6.3</mapstruct.version>
-        <spring-boot-starter.version>3.4.5</spring-boot-starter.version>
-        <flyway-database-postgresql.version>11.8.0</flyway-database-postgresql.version>
-        <springdoc-webmvc.version>2.8.3</springdoc-webmvc.version>
+        <java.version>25</java.version>
+        <!-- Spring libraries (Data, Security, ...) are aligned by the Spring Boot BOM: no version to manage here. -->
+        <modulythe-core.version>0.0.1</modulythe-core.version>
+        <springdoc.version>3.2.0</springdoc.version>
+#if( $kotlin == "true" )
+        <kotlinx-html.version>0.12.0</kotlinx-html.version>
+#end
+        <!-- Tests (surefire/failsafe): Mockito attaches its agent at runtime, allowed explicitly since JDK 21 -->
+        <argLine>-XX:+EnableDynamicAgentLoading</argLine>
     </properties>
-
-    <dependencies>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-configuration-processor</artifactId>
-            <optional>true</optional>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <version>${symbol_dollar}{spring-boot-starter.version}</version>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
 
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-dependencies</artifactId>
-                <version>${symbol_dollar}{spring-cloud.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
+                <groupId>${groupId}</groupId>
+                <artifactId>${rootArtifactId}-domain</artifactId>
+                <version>${symbol_dollar}{project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>${groupId}</groupId>
+                <artifactId>${rootArtifactId}-application</artifactId>
+                <version>${symbol_dollar}{project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${groupId}</groupId>
+                <artifactId>${rootArtifactId}-infrastructure</artifactId>
+                <version>${symbol_dollar}{project.version}</version>
+            </dependency>
+
+            <!-- modulythe-core: https://github.com/DevDeNiro/modulythe-core -->
+            <dependency>
+                <groupId>com.modulythe.framework</groupId>
+                <artifactId>domain-core</artifactId>
+                <version>${symbol_dollar}{modulythe-core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.modulythe.framework</groupId>
+                <artifactId>application-core</artifactId>
+                <version>${symbol_dollar}{modulythe-core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.modulythe.framework</groupId>
+                <artifactId>infrastructure-servlet</artifactId>
+                <version>${symbol_dollar}{modulythe-core.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${symbol_dollar}{springdoc.version}</version>
+            </dependency>
+#if( $kotlin == "true" )
+            <dependency>
+                <groupId>org.jetbrains.kotlinx</groupId>
+                <artifactId>kotlinx-html-jvm</artifactId>
+                <version>${symbol_dollar}{kotlinx-html.version}</version>
+            </dependency>
+#end
         </dependencies>
     </dependencyManagement>
+#if( $kotlin == "true" )
+
+    <dependencies>
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-stdlib</artifactId>
+        </dependency>
+    </dependencies>
 
     <build>
+        <sourceDirectory>${symbol_dollar}{project.basedir}/src/main/kotlin</sourceDirectory>
+        <testSourceDirectory>${symbol_dollar}{project.basedir}/src/test/kotlin</testSourceDirectory>
         <plugins>
+            <!-- Kotlin compiler (version, executions and JVM target managed by Spring Boot) -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>${symbol_dollar}{maven-compiler-plugin.version}</version>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-maven-plugin</artifactId>
                 <configuration>
-                    <annotationProcessorPaths>
-                        <path>
-                            <groupId>org.springframework.boot</groupId>
-                            <artifactId>spring-boot-configuration-processor</artifactId>
-                        </path>
-                    </annotationProcessorPaths>
+                    <args>
+                        <arg>-Xjsr305=strict</arg>
+                        <arg>-Xannotation-default-target=param-property</arg>
+                    </args>
+                    <compilerPlugins>
+                        <plugin>spring</plugin>
+                        <plugin>jpa</plugin>
+                        <plugin>all-open</plugin>
+                    </compilerPlugins>
+                    <pluginOptions>
+                        <!-- JPA entities must be open (proxies) -->
+                        <option>all-open:annotation=jakarta.persistence.Entity</option>
+                        <option>all-open:annotation=jakarta.persistence.Embeddable</option>
+                        <option>all-open:annotation=jakarta.persistence.MappedSuperclass</option>
+                    </pluginOptions>
                 </configuration>
-            </plugin>
-
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>repackage</id>
-                        <goals>
-                            <goal>repackage</goal>
-                        </goals>
-                        <configuration>
-                            <skip>true</skip>
-                        </configuration>
-                    </execution>
-                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-allopen</artifactId>
+                        <version>${symbol_dollar}{kotlin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-noarg</artifactId>
+                        <version>${symbol_dollar}{kotlin.version}</version>
+                    </dependency>
+                </dependencies>
             </plugin>
         </plugins>
     </build>
+#end
 </project>

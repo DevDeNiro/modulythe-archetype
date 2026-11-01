@@ -1,22 +1,47 @@
 #set( $symbol_dollar = '$' )
+#set( $dbName = $rootArtifactId.replace("-", "_") )
 spring:
     application:
-        name: ${artifactId}
+        name: ${rootArtifactId}
 
+    # Defaults match compose.yaml
     datasource:
-        url: jdbc:postgresql://${symbol_dollar}{POSTGRES_HOST:localhost}:${symbol_dollar}{POSTGRES_PORT:5432}/${symbol_dollar}{POSTGRES_DB:mydatabase}
-        username: ${symbol_dollar}{POSTGRES_USER:user}
-        password: ${symbol_dollar}{POSTGRES_PASSWORD:password}
-        driver-class-name: org.postgresql.Driver
+        url: jdbc:postgresql://${symbol_dollar}{POSTGRES_HOST:localhost}:${symbol_dollar}{POSTGRES_PORT:5432}/${symbol_dollar}{POSTGRES_DB:${dbName}}
+        username: ${symbol_dollar}{POSTGRES_USER:${dbName}}
+        password: ${symbol_dollar}{POSTGRES_PASSWORD:secret}
 
     jpa:
+        open-in-view: false
         hibernate:
+            # The schema is owned by Flyway (infrastructure: db/migration)
             ddl-auto: validate
-        properties:
-            hibernate:
-                show_sql: true
-                format_sql: true
 
-    flyway:
-        locations: classpath:db/migration
-        baseline-on-migrate: true
+    security:
+        oauth2:
+            resourceserver:
+                jwt:
+                    issuer-uri: ${symbol_dollar}{OAUTH2_ISSUER_URI:http://localhost:9090/realms/${rootArtifactId}}
+
+# API documentation: disable in production with API_DOCS_ENABLED=false
+springdoc:
+    api-docs:
+        enabled: ${symbol_dollar}{API_DOCS_ENABLED:true}
+    swagger-ui:
+        enabled: ${symbol_dollar}{API_DOCS_ENABLED:true}
+
+management:
+    endpoints:
+        web:
+            exposure:
+                include: health, info
+    endpoint:
+        health:
+            probes:
+                enabled: true
+
+# modulythe-core: https://github.com/DevDeNiro/modulythe-core/blob/main/documentation/CONFIGURATION.md
+modulythe:
+    security:
+        mode: jwt
+    exception:
+        expose-details: false

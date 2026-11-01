@@ -1,73 +1,53 @@
 # Modulythe Archetype
 
-### 🚧🚧🚧 WIP 🚧🚧🚧
+Maven archetype generating a multi-module **hexagonal (ports and adapters)** Spring Boot application built on
+[modulythe-core](https://github.com/DevDeNiro/modulythe-core).
 
-This is a Maven archetype for creating multi-module Spring Boot projects based on a hexagonal architecture.
+## What you get
 
-The goal of the project is to provide a solid foundation for building modular and maintainable applications.
+- Java 25, Spring Boot 4.1 (Spring MVC, Security, Data JPA, all aligned by the Spring Boot BOM), PostgreSQL and Flyway.
+- modulythe-core base classes: `BaseRootAggregate`, `BaseValueObject`, `UniqueId`, `BusinessException`, `@DDD`
+  annotations, `JpaMapper`, servlet error handling.
+- An end-to-end sample (`MyEntity`): immutable aggregate, use cases, JPA adapter and REST controller.
+- An OAuth2 resource server (JWT) with public health and OpenAPI endpoints, and RFC 9457 error responses.
+- Tests: a domain unit test and an integration test running on PostgreSQL (Testcontainers).
+- A `compose.yaml` (PostgreSQL) and the Maven Wrapper.
+- Optional (`-Dkotlin=true`): a Kotlin project (samples and tests in Kotlin, under `src/main/kotlin`) with a
+  server-side rendered page written with [kotlinx.html](https://github.com/Kotlin/kotlinx.html).
 
 ## Prerequisites
 
-* Java 21 or higher
-* Maven 3.8 or higher
+- JDK 25 and Maven 3.9+
+- Docker, for the integration tests and the local database
 
-## Modulyth Architecture : dependency flow
+## Architecture
 
-The project follows the Hexagonal Architecture (Ports/Adapters). Each yellow block corresponds to their respective
-modules.
+Each yellow block corresponds to a generated module.
 
-![img.svg](documentation/hexa_architecture_modules_black.svg)
+![Hexagonal architecture modules](documentation/hexa_architecture_modules_black.svg)
 
-## How to Use
+Dependency flow: `presentation -> infrastructure -> application -> domain`
 
-### 1. Install the Archetype Locally
+```
+my-app
+├── my-app-domain          # aggregates, value objects and ports (no Spring)
+├── my-app-application     # use cases (transaction boundaries)
+├── my-app-infrastructure  # JPA adapters, Flyway migrations, security configuration
+└── my-app-presentation    # REST controllers, Spring Boot application and configuration
+```
 
-First, you need to build and install the archetype in your local Maven repository (`~/.m2/repository`).
+## Usage
 
-Navigate to the root of this `modulythe-archetype` directory and run the following command:
+### 1. Install the archetype
 
 ```bash
 mvn clean install
 ```
 
-This will make the archetype available for generating new projects.
+The build also generates and verifies both variants (Java and Kotlin) as integration tests.
+Skip them with `-Darchetype.test.skip=true`.
 
-### 2. Generate a New Project
-
-Once the archetype is installed, you can generate a new project from it. Navigate to the directory where you want to
-create your new project and run the following command:
-
-```bash
-mvn archetype:generate \
-    -DarchetypeGroupId=com.modulythe.framework \
-    -DarchetypeArtifactId=modulythe-archetype \
-    -DarchetypeVersion=1.0.0-SNAPSHOT
-```
-
-Maven will then enter interactive mode and prompt you to enter the `groupId`, `rootArtifactId`, `artifactId`, `version`,
-and `package` for
-your new project.
-
-* groupId (com.bank): Identifies the project's organization.
-* rootArtifactId (account): The base name for the entire multi-module project. ➜ Comes from "Error merging velocity
-  templates"
-* artifactId (project): This is the artifactId of the current module within the archetype's templates.
-* package (com.bank.project): The base Java package, usually derived from groupId and rootArtifactId.
-
-**Example:**
-
-When prompted, you can enter the following values:
-
-* `Define value for property 'groupId'`: `com.mycompany`
-* `Define value for property 'artifactId'`: `myproject`
-* `Define value for property 'version'`: `1.0.0-SNAPSHOT`
-* `Define value for property 'package'`: `com.mycompany.myproject`
-
-This will create a new project in a directory named `myproject`.
-
-#### Non-Interactive Mode
-
-Alternatively, you can provide all the properties directly in a single command to skip the interactive prompts:
+### 2. Generate a project
 
 ```bash
 mvn archetype:generate \
@@ -75,21 +55,35 @@ mvn archetype:generate \
     -DarchetypeArtifactId=modulythe-archetype \
     -DarchetypeVersion=1.0.0-SNAPSHOT \
     -DgroupId=com.mycompany \
-    -DartifactId=myproject \
-    -Dversion=1.0.0-SNAPSHOT \
+    -DartifactId=my-app \
     -DinteractiveMode=false
 ```
 
-### Generated Project Structure
+Remove `-DinteractiveMode=false` to be prompted for the properties:
 
-The generated project will have the following multi-module structure, ready for development:
+- `groupId` (required)
+- `artifactId` (required): project name, also used as module prefix
+- `version`: defaults to `1.0.0-SNAPSHOT`
+- `package`: defaults to `groupId` + `artifactId` without dashes (`com.mycompany.myapp`)
+- `kotlin`: `false` (default, Java) or `true` (Kotlin: sources in `src/main/kotlin`, kotlinx.html sample page)
 
-* `myproject` (parent pom)
-    * `myproject-domain`: Contains the domain models and ports (interfaces). This module is framework-agnostic.
-    * `myproject-application`: Contains the application logic, use cases, and orchestrates the domain layer.
-    * `myproject-infrastructure`: Contains the infrastructure implementations, such as database repositories, external
-      service clients, etc.
-    * `myproject-presentation`: Contains the presentation layer (e.g., REST controllers) and is the main runnable Spring
-      Boot application.
+### 3. Run the generated project
 
-More informations regarding the folder structure created on :
+```bash
+cd my-app
+docker compose up -d
+./mvnw install -DskipTests
+./mvnw -pl my-app-presentation spring-boot:run
+```
+
+The generated `README.md` details the endpoints, the tests and the configuration.
+
+## Troubleshooting
+
+Integration tests are skipped with `Could not find a valid Docker environment` while Docker is running (OrbStack,
+Colima...): expose the Docker socket to Testcontainers, for instance
+`export DOCKER_HOST=unix://$HOME/.orbstack/run/docker.sock`.
+
+## License
+
+[Apache License 2.0](LICENSE)

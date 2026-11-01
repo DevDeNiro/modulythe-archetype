@@ -1,0 +1,70 @@
+${rootArtifactId}
+====
+
+Hexagonal (ports and adapters) Spring Boot application generated with
+[modulythe-archetype](https://github.com/DevDeNiro/modulythe-archetype) and built on
+[modulythe-core](https://github.com/DevDeNiro/modulythe-core).
+
+Modules
+-------
+
+Dependency flow: `presentation -> infrastructure -> application -> domain`
+
+- `${rootArtifactId}-domain`: aggregates, value objects and ports (modulythe `domain-core`). No Spring.
+- `${rootArtifactId}-application`: use cases, transaction boundaries (modulythe `application-core`).
+- `${rootArtifactId}-infrastructure`: adapters (JPA, Flyway migrations) and technical configuration such as
+  security (modulythe `infrastructure-servlet`).
+#if( $kotlin == "true" )
+- `${rootArtifactId}-presentation`: REST controllers, kotlinx.html views and the runnable Spring Boot application.
+#else
+- `${rootArtifactId}-presentation`: REST controllers and the runnable Spring Boot application.
+#end
+
+The `MyEntity` sample crosses every layer: rename or replace it.
+#if( $kotlin == "true" )
+
+Sources are written in Kotlin: `src/main/kotlin` and `src/test/kotlin` in every module.
+#end
+
+Prerequisites
+-------------
+
+- JDK 25
+- Docker (local database and integration tests)
+
+Run locally
+-----------
+
+```bash
+docker compose up -d
+./mvnw install -DskipTests
+./mvnw -pl ${rootArtifactId}-presentation spring-boot:run
+```
+
+#if( $kotlin == "true" )
+- Home page (kotlinx.html): http://localhost:8080/
+#end
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- Health: http://localhost:8080/actuator/health
+
+Tests
+-----
+
+```bash
+./mvnw verify
+```
+
+Integration tests use Testcontainers (PostgreSQL). They are skipped when Docker is not available.
+
+Security
+--------
+
+The application is an OAuth2 resource server: `/api/**` requires a JWT issued by the provider configured with
+`OAUTH2_ISSUER_URI` (Keycloak realm by default). Public paths are declared in the infrastructure `SecurityConfig`.
+
+Configuration
+-------------
+
+Environment variables: `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
+`OAUTH2_ISSUER_URI`. modulythe-core properties (`modulythe.*`) are documented in its
+[configuration reference](https://github.com/DevDeNiro/modulythe-core/blob/main/documentation/CONFIGURATION.md).

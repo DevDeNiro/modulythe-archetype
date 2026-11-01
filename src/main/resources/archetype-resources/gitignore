@@ -1,0 +1,19 @@
+target/
+
+### IntelliJ IDEA ###
+.idea/
+*.iml
+
+### Eclipse ###
+.classpath
+.project
+.settings/
+
+### VS Code ###
+.vscode/
+
+### OS ###
+.DS_Store
+
+### Local configuration ###
+.env
