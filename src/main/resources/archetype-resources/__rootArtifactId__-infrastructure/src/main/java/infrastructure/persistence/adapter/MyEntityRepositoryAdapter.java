@@ -9,7 +9,6 @@ import com.modulythe.framework.domain.ddd.DDD;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 @DDD.RepositoryAdapter(description = "JPA implementation")
@@ -30,6 +29,6 @@ public class MyEntityRepositoryAdapter implements MyEntityRepositoryPort {
 
     @Override
     public Optional<MyEntity> findById(MyEntityId id) {
-        return jpaRepository.findById(UUID.fromString(id.value())).map(mapper::mapToDomain);
+        return jpaRepository.findById(id.uuid()).map(mapper::mapToDomain);
     }
 }

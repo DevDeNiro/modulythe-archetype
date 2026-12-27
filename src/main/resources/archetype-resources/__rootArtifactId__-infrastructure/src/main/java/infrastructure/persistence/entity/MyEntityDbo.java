@@ -6,7 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -26,13 +26,13 @@ public class MyEntityDbo {
     private Long version;
 
     @Column(nullable = false)
-    private LocalDateTime lastModified;
+    private Instant lastModified;
 
     protected MyEntityDbo() {
         // Required by JPA
     }
 
-    public MyEntityDbo(UUID id, String name, Long version, LocalDateTime lastModified) {
+    public MyEntityDbo(UUID id, String name, Long version, Instant lastModified) {
         this.id = id;
         this.name = name;
         this.version = version;
@@ -51,7 +51,7 @@ public class MyEntityDbo {
         return version;
     }
 
-    public LocalDateTime getLastModified() {
+    public Instant getLastModified() {
         return lastModified;
     }
 }

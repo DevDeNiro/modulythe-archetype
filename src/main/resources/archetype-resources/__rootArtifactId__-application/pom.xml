@@ -20,10 +20,15 @@
             <artifactId>${rootArtifactId}-domain</artifactId>
         </dependency>
 
-        <!-- AuthenticatedUser, pagination helpers... -->
+        <!-- AuthenticatedUser, query schemas (allowed filters, sorts and page size)... -->
         <dependency>
             <groupId>com.modulythe.framework</groupId>
-            <artifactId>application-core</artifactId>
+            <artifactId>modulythe-application</artifactId>
+        </dependency>
+        <!-- Use cases are Spring services (modulythe-application itself has no Spring dependency) -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>

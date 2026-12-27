@@ -3,25 +3,24 @@ package ${package}.infrastructure.persistence.mapper
 import ${package}.domain.model.MyEntity
 import ${package}.domain.model.MyEntityId
 import ${package}.infrastructure.persistence.entity.MyEntityDbo
-import com.modulythe.framework.infrastructure.mapper.JpaMapper
+import com.modulythe.framework.domain.ddd.BaseAggregateRoot
 import org.springframework.stereotype.Component
-import java.util.UUID
 
 @Component
-class MyEntityMapper : JpaMapper<MyEntity, MyEntityDbo> {
+class MyEntityMapper {
 
-    override fun mapToEntity(domain: MyEntity): MyEntityDbo = MyEntityDbo(
-        id = UUID.fromString(domain.id.value),
+    fun mapToEntity(domain: MyEntity): MyEntityDbo = MyEntityDbo(
+        id = domain.id.uuid,
         name = domain.name,
         // A new aggregate has a negative version: let JPA persist it.
         version = domain.version.takeIf { it >= 0 },
         lastModified = domain.lastModified
     )
 
-    override fun mapToDomain(entity: MyEntityDbo): MyEntity =
-        MyEntity.Builder(MyEntityId.of(entity.id.toString()))
+    fun mapToDomain(entity: MyEntityDbo): MyEntity =
+        MyEntity.Builder(MyEntityId.of(entity.id))
             .name(entity.name)
-            .version(entity.version ?: -1)
+            .version(entity.version ?: BaseAggregateRoot.NEW_VERSION)
             .lastModified(entity.lastModified)
-            .build()
+            .rehydrate()
 }

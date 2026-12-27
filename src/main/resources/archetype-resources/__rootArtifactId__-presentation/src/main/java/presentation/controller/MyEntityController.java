@@ -40,6 +40,6 @@ public class MyEntityController {
 
     @GetMapping("/{id}")
     public ResponseEntity<MyEntityResponse> get(@PathVariable UUID id) {
-        return ResponseEntity.of(getMyEntityUseCase.execute(MyEntityId.of(id.toString())).map(MyEntityResponse::from));
+        return ResponseEntity.of(getMyEntityUseCase.execute(MyEntityId.of(id)).map(MyEntityResponse::from));
     }
 }

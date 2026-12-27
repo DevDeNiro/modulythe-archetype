@@ -31,7 +31,7 @@ class MyEntityController(
 
     @GetMapping("/{id}")
     fun get(@PathVariable id: UUID): ResponseEntity<MyEntityResponse> {
-        val myEntity = getMyEntityUseCase.execute(MyEntityId.of(id.toString()))
+        val myEntity = getMyEntityUseCase.execute(MyEntityId.of(id))
             ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(MyEntityResponse.from(myEntity))
     }

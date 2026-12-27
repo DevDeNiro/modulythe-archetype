@@ -5,7 +5,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.Version
-import java.time.LocalDateTime
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -25,5 +25,5 @@ class MyEntityDbo(
     var version: Long?,
 
     @Column(nullable = false)
-    var lastModified: LocalDateTime
+    var lastModified: Instant
 )

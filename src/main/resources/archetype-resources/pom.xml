@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
         <relativePath/>
     </parent>
 
@@ -30,7 +30,7 @@
     <properties>
         <java.version>25</java.version>
         <!-- Spring libraries (Data, Security, ...) are aligned by the Spring Boot BOM: no version to manage here. -->
-        <modulythe-core.version>0.0.1</modulythe-core.version>
+        <modulythe.version>1.0.0-RC1-SNAPSHOT</modulythe.version>
         <springdoc.version>3.2.0</springdoc.version>
 #if( $kotlin == "true" )
         <kotlinx-html.version>0.12.0</kotlinx-html.version>
@@ -60,18 +60,18 @@
             <!-- modulythe-core: https://github.com/DevDeNiro/modulythe-core -->
             <dependency>
                 <groupId>com.modulythe.framework</groupId>
-                <artifactId>domain-core</artifactId>
-                <version>${symbol_dollar}{modulythe-core.version}</version>
+                <artifactId>modulythe-domain</artifactId>
+                <version>${symbol_dollar}{modulythe.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.modulythe.framework</groupId>
-                <artifactId>application-core</artifactId>
-                <version>${symbol_dollar}{modulythe-core.version}</version>
+                <artifactId>modulythe-application</artifactId>
+                <version>${symbol_dollar}{modulythe.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.modulythe.framework</groupId>
-                <artifactId>infrastructure-servlet</artifactId>
-                <version>${symbol_dollar}{modulythe-core.version}</version>
+                <artifactId>modulythe-servlet</artifactId>
+                <version>${symbol_dollar}{modulythe.version}</version>
             </dependency>
 
             <dependency>

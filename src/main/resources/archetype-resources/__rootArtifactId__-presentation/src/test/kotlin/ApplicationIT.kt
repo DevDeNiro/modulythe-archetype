@@ -61,13 +61,14 @@ class ApplicationIT {
     }
 
     @Test
-    fun `business rule violation returns 422`() {
+    fun `invalid name returns 400 with the business error code`() {
         mockMvc.post("/api/my-entities") {
             with(jwt())
             contentType = MediaType.APPLICATION_JSON
             content = """{"name": " "}"""
         }.andExpect {
-            status { isEqualTo(422) }
+            status { isBadRequest() }
+            content { contentType(MediaType.APPLICATION_PROBLEM_JSON) }
             jsonPath("$.errors[0].code") { value("MY_ENTITY_NAME_BLANK") }
         }
     }

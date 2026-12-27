@@ -10,10 +10,10 @@ Modules
 
 Dependency flow: `presentation -> infrastructure -> application -> domain`
 
-- `${rootArtifactId}-domain`: aggregates, value objects and ports (modulythe `domain-core`). No Spring.
-- `${rootArtifactId}-application`: use cases, transaction boundaries (modulythe `application-core`).
-- `${rootArtifactId}-infrastructure`: adapters (JPA, Flyway migrations) and technical configuration such as
-  security (modulythe `infrastructure-servlet`).
+- `${rootArtifactId}-domain`: aggregates, value objects and ports (modulythe `modulythe-domain`). No Spring.
+- `${rootArtifactId}-application`: use cases, transaction boundaries (modulythe `modulythe-application`).
+- `${rootArtifactId}-infrastructure`: adapters (JPA, Flyway migrations) and the Spring MVC integration of modulythe
+  (`modulythe-servlet`: OAuth2 resource server and problem details, auto-configured).
 #if( $kotlin == "true" )
 - `${rootArtifactId}-presentation`: REST controllers, kotlinx.html views and the runnable Spring Boot application.
 #else
@@ -59,12 +59,15 @@ Integration tests use Testcontainers (PostgreSQL). They are skipped when Docker 
 Security
 --------
 
-The application is an OAuth2 resource server: `/api/**` requires a JWT issued by the provider configured with
-`OAUTH2_ISSUER_URI` (Keycloak realm by default). Public paths are declared in the infrastructure `SecurityConfig`.
+The application is a stateless OAuth2 resource server, configured by modulythe: every request but the public paths
+requires a JWT issued by the provider configured with `OAUTH2_ISSUER_URI` (Keycloak realm by default). The public
+paths are listed in `modulythe.security.public-paths` (`application.yml`); to go further, declare your own
+`SecurityFilterChain` and modulythe's one backs off. Errors are rendered as RFC 9457 problem details, with the business
+error codes in `errors[].code`.
 
 Configuration
 -------------
 
 Environment variables: `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
 `OAUTH2_ISSUER_URI`. modulythe-core properties (`modulythe.*`) are documented in its
-[configuration reference](https://github.com/DevDeNiro/modulythe-core/blob/main/documentation/CONFIGURATION.md).
+[reference](https://github.com/DevDeNiro/modulythe-core/blob/main/docs/CONFIGURATION.md).
