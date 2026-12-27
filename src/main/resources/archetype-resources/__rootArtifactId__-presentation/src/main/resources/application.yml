@@ -39,9 +39,8 @@ management:
             probes:
                 enabled: true
 
-# modulythe-core: https://github.com/DevDeNiro/modulythe-core/blob/main/documentation/CONFIGURATION.md
+# modulythe-core: https://github.com/DevDeNiro/modulythe-core/blob/main/docs/CONFIGURATION.md
 modulythe:
     security:
-        mode: jwt
-    exception:
-        expose-details: false
+        # Reachable without token: every other request needs a JWT
+        public-paths: /, /error, /actuator/health/**, /actuator/info, /v3/api-docs/**, /swagger-ui/**, /swagger-ui.html

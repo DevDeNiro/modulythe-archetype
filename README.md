@@ -5,11 +5,11 @@ Maven archetype generating a multi-module **hexagonal (ports and adapters)** Spr
 
 ## What you get
 
-- Java 25, Spring Boot 4.1 (Spring MVC, Security, Data JPA, all aligned by the Spring Boot BOM), PostgreSQL and Flyway.
-- modulythe-core base classes: `BaseRootAggregate`, `BaseValueObject`, `UniqueId`, `BusinessException`, `@DDD`
-  annotations, `JpaMapper`, servlet error handling.
+- Java 25, Spring Boot 4.2 (Spring MVC, Security, Data JPA, all aligned by the Spring Boot BOM), PostgreSQL and Flyway.
+- modulythe-core 1.0: `BaseAggregateRoot`, `BaseValueObject`, `UniqueId`, `BusinessException` and `@DDD`
+  annotations in the domain; an auto-configured OAuth2 resource server (JWT) and RFC 9457 error responses.
 - An end-to-end sample (`MyEntity`): immutable aggregate, use cases, JPA adapter and REST controller.
-- An OAuth2 resource server (JWT) with public health and OpenAPI endpoints, and RFC 9457 error responses.
+- Public health and OpenAPI endpoints, declared with `modulythe.security.public-paths`.
 - Tests: a domain unit test and an integration test running on PostgreSQL (Testcontainers).
 - A `compose.yaml` (PostgreSQL) and the Maven Wrapper.
 - Optional (`-Dkotlin=true`): a Kotlin project (samples and tests in Kotlin, under `src/main/kotlin`) with a
@@ -19,6 +19,8 @@ Maven archetype generating a multi-module **hexagonal (ports and adapters)** Spr
 
 - JDK 25 and Maven 3.9+
 - Docker, for the integration tests and the local database
+- modulythe-core `1.0.0-RC1-SNAPSHOT` in the local Maven repository (`./mvnw install` in modulythe-core) until
+  `1.0.0-RC1` is published: the generated `pom.xml` sets it in the `modulythe.version` property
 
 ## Architecture
 
@@ -32,7 +34,7 @@ Dependency flow: `presentation -> infrastructure -> application -> domain`
 my-app
 ├── my-app-domain          # aggregates, value objects and ports (no Spring)
 ├── my-app-application     # use cases (transaction boundaries)
-├── my-app-infrastructure  # JPA adapters, Flyway migrations, security configuration
+├── my-app-infrastructure  # JPA adapters, Flyway migrations, modulythe Spring MVC integration
 └── my-app-presentation    # REST controllers, Spring Boot application and configuration
 ```
 

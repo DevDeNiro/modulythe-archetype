@@ -6,18 +6,18 @@ import com.modulythe.framework.domain.model.UniqueId;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Identifier of {@link MyEntity}, backed by modulythe's {@link UniqueId} (UUID).
  */
 @DDD.ValueObject
-public final class MyEntityId extends BaseValueObject<MyEntityId> {
+public final class MyEntityId extends BaseValueObject {
 
     private final UniqueId value;
 
     private MyEntityId(UniqueId value) {
-        super(MyEntityId.class);
-        this.value = Objects.requireNonNull(value, "value cannot be null");
+        this.value = Objects.requireNonNull(value, "value must not be null");
     }
 
     public static MyEntityId generate() {
@@ -28,12 +28,20 @@ public final class MyEntityId extends BaseValueObject<MyEntityId> {
         return new MyEntityId(UniqueId.of(uuid));
     }
 
+    public static MyEntityId of(UUID uuid) {
+        return new MyEntityId(UniqueId.of(uuid));
+    }
+
     public String value() {
         return value.getValue();
     }
 
+    public UUID uuid() {
+        return value.getUuid();
+    }
+
     @Override
-    protected List<Object> attributesToIncludeInEqualityCheck() {
+    protected List<UniqueId> attributesToIncludeInEqualityCheck() {
         return List.of(value);
     }
 

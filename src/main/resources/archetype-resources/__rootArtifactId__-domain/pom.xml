@@ -15,10 +15,10 @@
     <description>Domain model and ports. Framework agnostic: no Spring dependency.</description>
 
     <dependencies>
-        <!-- DDD building blocks: BaseRootAggregate, BaseValueObject, UniqueId, BusinessException, @DDD... -->
+        <!-- DDD building blocks: BaseAggregateRoot, BaseValueObject, UniqueId, BusinessException, @DDD... -->
         <dependency>
             <groupId>com.modulythe.framework</groupId>
-            <artifactId>domain-core</artifactId>
+            <artifactId>modulythe-domain</artifactId>
         </dependency>
 
         <dependency>

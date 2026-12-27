@@ -24,15 +24,10 @@
             <artifactId>${rootArtifactId}-application</artifactId>
         </dependency>
 
-        <!-- Servlet stack base classes: security, exception handling, JPA mapper, pagination... -->
+        <!-- Spring MVC integration, auto-configured: OAuth2 resource server and RFC 9457 problem details -->
         <dependency>
             <groupId>com.modulythe.framework</groupId>
-            <artifactId>infrastructure-servlet</artifactId>
-        </dependency>
-        <!-- Required at runtime by modulythe-core's ServletGlobalExceptionHandler -->
-        <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-tracing</artifactId>
+            <artifactId>modulythe-servlet</artifactId>
         </dependency>
 
         <!-- Security: OAuth2 resource server (JWT) -->

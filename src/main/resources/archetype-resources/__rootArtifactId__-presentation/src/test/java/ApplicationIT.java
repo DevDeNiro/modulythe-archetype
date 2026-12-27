@@ -16,6 +16,7 @@ import java.util.UUID;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -69,11 +70,12 @@ class ApplicationIT {
     }
 
     @Test
-    void businessRuleViolationReturns422() throws Exception {
+    void invalidNameReturns400WithTheBusinessErrorCode() throws Exception {
         mockMvc.perform(post("/api/my-entities").with(jwt())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \" \"}"))
-                .andExpect(status().is(422))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.errors[0].code").value("MY_ENTITY_NAME_BLANK"));
     }
 }
